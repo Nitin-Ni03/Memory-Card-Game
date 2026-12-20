@@ -41,9 +41,9 @@
     ]
   };
 
-  // Breezy upbeat groove for Classic Arcade
+  // Light breezy groove for Classic Arcade
   const CLASSIC_SEQ = {
-    tempo: 120,
+    tempo: 118,
     lead: [
       ['C5', 0.5], ['E5', 0.5], ['G5', 1], ['E5', 0.5], ['D5', 0.5], ['C5', 1],
       ['A4', 0.5], ['C5', 0.5], ['E5', 1], ['D5', 1], ['G4', 1]
@@ -67,6 +67,15 @@
       this.bassIndex = 0;
       this.isPlayingMusic = false;
       this.noiseBuffer = null;
+
+      // Pause/resume music cleanly when tab visibility changes to prevent lag buildup
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          this.stopMusic();
+        } else if (this.musicEnabled) {
+          this.startMusic();
+        }
+      });
     }
 
     ensureContext() {
@@ -79,15 +88,14 @@
         this.masterGain.connect(this.ctx.destination);
 
         this.musicGain = this.ctx.createGain();
-        this.musicGain.gain.value = 0.16;
+        this.musicGain.gain.value = 0.15;
         this.musicGain.connect(this.masterGain);
 
         this.sfxGain = this.ctx.createGain();
-        this.sfxGain.gain.value = 0.35;
+        this.sfxGain.gain.value = 0.34;
         this.sfxGain.connect(this.masterGain);
 
-        // Pre-build short noise buffer for percussion
-        const bufferSize = this.ctx.sampleRate * 0.25;
+        const bufferSize = Math.floor(this.ctx.sampleRate * 0.2);
         this.noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
         const data = this.noiseBuffer.getChannelData(0);
         for (let i = 0; i < bufferSize; i += 1) {
@@ -113,7 +121,7 @@
       this.currentTheme = themeId;
       if (changed && this.isPlayingMusic) {
         this.stopMusic();
-        if (this.musicEnabled) this.startMusic();
+        if (this.musicEnabled && !document.hidden) this.startMusic();
       }
     }
 
@@ -121,7 +129,7 @@
       this.musicEnabled = !this.musicEnabled;
       if (this.musicEnabled) {
         this.ensureContext();
-        this.startMusic();
+        if (!document.hidden) this.startMusic();
       } else {
         this.stopMusic();
       }
@@ -134,12 +142,13 @@
       return this.sfxEnabled;
     }
 
-    playTone(freq, duration, { type = 'triangle', gain = 0.25, target = 'sfx', delay = 0, filterFreq = null, slideTo = null } = {}) {
+    playTone(freq, duration, { type = 'triangle', gain = 0.24, target = 'sfx', delay = 0, filterFreq = null, slideTo = null } = {}) {
       const ctx = this.ensureContext();
-      if (!ctx || !freq) return;
+      if (!ctx || !freq || document.hidden) return;
       const now = ctx.currentTime + delay;
       const osc = ctx.createOscillator();
       const env = ctx.createGain();
+      let filter = null;
 
       osc.type = type;
       osc.frequency.setValueAtTime(freq, now);
@@ -148,56 +157,80 @@
       }
 
       env.gain.setValueAtTime(0.0001, now);
-      env.gain.linearRampToValueAtTime(gain, now + Math.min(0.03, duration * 0.2));
+      env.gain.linearRampToValueAtTime(gain, now + Math.min(0.025, duration * 0.2));
       env.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
-      let node = osc;
+      let last = osc;
       if (filterFreq) {
-        const filter = ctx.createBiquadFilter();
+        filter = ctx.createBiquadFilter();
         filter.type = 'lowpass';
         filter.frequency.setValueAtTime(filterFreq, now);
         osc.connect(filter);
-        node = filter;
+        last = filter;
       }
 
-      node.connect(env);
+      last.connect(env);
       env.connect(target === 'music' ? this.musicGain : this.sfxGain);
 
+      // Explicitly disconnect nodes once finished to keep long sessions fast & leak-free
+      osc.onended = () => {
+        try {
+          osc.disconnect();
+          if (filter) filter.disconnect();
+          env.disconnect();
+        } catch (_err) {
+          // Safe cleanup
+        }
+      };
+
       osc.start(now);
-      osc.stop(now + duration + 0.04);
+      osc.stop(now + duration + 0.03);
     }
 
-    playPercussion(kind = 'kick', delay = 0, volume = 0.25) {
+    playPercussion(kind = 'kick', delay = 0, volume = 0.22) {
       const ctx = this.ensureContext();
-      if (!ctx || !this.noiseBuffer) return;
+      if (!ctx || !this.noiseBuffer || document.hidden) return;
       const now = ctx.currentTime + delay;
 
       if (kind === 'kick') {
         const osc = ctx.createOscillator();
         const env = ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(130, now);
-        osc.frequency.exponentialRampToValueAtTime(38, now + 0.16);
+        osc.frequency.setValueAtTime(125, now);
+        osc.frequency.exponentialRampToValueAtTime(38, now + 0.15);
         env.gain.setValueAtTime(volume, now);
-        env.gain.exponentialRampToValueAtTime(0.0001, now + 0.19);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + 0.17);
         osc.connect(env);
         env.connect(this.musicGain);
+        osc.onended = () => {
+          try {
+            osc.disconnect();
+            env.disconnect();
+          } catch (_err) {}
+        };
         osc.start(now);
-        osc.stop(now + 0.2);
+        osc.stop(now + 0.18);
       } else {
         const src = ctx.createBufferSource();
         src.buffer = this.noiseBuffer;
         const filter = ctx.createBiquadFilter();
         filter.type = 'highpass';
-        filter.frequency.value = kind === 'snare' ? 900 : 5000;
+        filter.frequency.value = kind === 'snare' ? 950 : 5000;
         const env = ctx.createGain();
-        env.gain.setValueAtTime(volume * 0.45, now);
-        env.gain.exponentialRampToValueAtTime(0.0001, now + (kind === 'snare' ? 0.11 : 0.05));
+        env.gain.setValueAtTime(volume * 0.42, now);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + (kind === 'snare' ? 0.1 : 0.045));
         src.connect(filter);
         filter.connect(env);
         env.connect(this.musicGain);
+        src.onended = () => {
+          try {
+            src.disconnect();
+            filter.disconnect();
+            env.disconnect();
+          } catch (_err) {}
+        };
         src.start(now);
-        src.stop(now + 0.12);
+        src.stop(now + 0.11);
       }
     }
 
@@ -208,7 +241,7 @@
     }
 
     startMusic() {
-      if (!this.musicEnabled || this.isPlayingMusic) return;
+      if (!this.musicEnabled || this.isPlayingMusic || document.hidden) return;
       const ctx = this.ensureContext();
       if (!ctx) return;
 
@@ -217,7 +250,10 @@
       this.bassIndex = 0;
 
       const scheduleNext = () => {
-        if (!this.isPlayingMusic || !this.musicEnabled) return;
+        if (!this.isPlayingMusic || !this.musicEnabled || document.hidden) {
+          this.stopMusic();
+          return;
+        }
         const seq = this.getSequence(this.currentTheme);
         const beatSec = 60 / seq.tempo;
 
@@ -226,35 +262,28 @@
 
         if (leadNote && NOTE[leadNote]) {
           if (this.currentTheme === 'marvel') {
-            // Layered heroic brass horn voice
-            this.playTone(NOTE[leadNote], dur * 0.94, { type: 'sawtooth', gain: 0.26, target: 'music', filterFreq: 1100 });
-            this.playTone(NOTE[leadNote] * 0.5, dur * 0.94, { type: 'sawtooth', gain: 0.18, target: 'music', filterFreq: 650 });
+            this.playTone(NOTE[leadNote], dur * 0.92, { type: 'sawtooth', gain: 0.24, target: 'music', filterFreq: 1050 });
           } else if (this.currentTheme === 'pokemon') {
-            this.playTone(NOTE[leadNote], dur * 0.85, { type: 'square', gain: 0.16, target: 'music', filterFreq: 1800 });
-            this.playTone(NOTE[leadNote] * 2, dur * 0.5, { type: 'triangle', gain: 0.08, target: 'music' });
+            this.playTone(NOTE[leadNote], dur * 0.84, { type: 'square', gain: 0.14, target: 'music', filterFreq: 1750 });
           } else {
-            this.playTone(NOTE[leadNote], dur * 0.82, { type: 'triangle', gain: 0.22, target: 'music' });
+            this.playTone(NOTE[leadNote], dur * 0.8, { type: 'triangle', gain: 0.2, target: 'music' });
           }
         }
 
-        // Rhythmic bass + drums pulse
         const [bassNote] = seq.bass[this.bassIndex % seq.bass.length];
         if (this.stepIndex % 2 === 0 && bassNote && NOTE[bassNote]) {
-          const bassType = this.currentTheme === 'marvel' ? 'sawtooth' : 'triangle';
-          this.playTone(NOTE[bassNote], dur * 1.15, {
-            type: bassType,
-            gain: this.currentTheme === 'marvel' ? 0.28 : 0.2,
+          this.playTone(NOTE[bassNote], dur * 1.1, {
+            type: this.currentTheme === 'marvel' ? 'sawtooth' : 'triangle',
+            gain: this.currentTheme === 'marvel' ? 0.26 : 0.19,
             target: 'music',
             filterFreq: 380
           });
-          this.playPercussion(this.stepIndex % 4 === 0 ? 'kick' : 'snare', 0, this.currentTheme === 'marvel' ? 0.5 : 0.28);
+          this.playPercussion(this.stepIndex % 4 === 0 ? 'kick' : 'snare', 0, this.currentTheme === 'marvel' ? 0.45 : 0.25);
           this.bassIndex += 1;
-        } else if (this.currentTheme === 'pokemon') {
-          this.playPercussion('hat', 0, 0.18);
         }
 
         this.stepIndex += 1;
-        this.loopTimer = window.setTimeout(scheduleNext, Math.max(120, dur * 1000));
+        this.loopTimer = window.setTimeout(scheduleNext, Math.max(160, Math.round(dur * 1000)));
       };
 
       scheduleNext();
@@ -271,37 +300,35 @@
     playFlip() {
       if (!this.sfxEnabled) return;
       if (this.currentTheme === 'marvel') {
-        this.playTone(280, 0.09, { type: 'triangle', gain: 0.22, slideTo: 520 });
+        this.playTone(280, 0.08, { type: 'triangle', gain: 0.2, slideTo: 500 });
       } else if (this.currentTheme === 'pokemon') {
-        this.playTone(520, 0.08, { type: 'square', gain: 0.12, slideTo: 780, filterFreq: 2000 });
+        this.playTone(520, 0.075, { type: 'square', gain: 0.11, slideTo: 760, filterFreq: 1900 });
       } else {
-        this.playTone(440, 0.07, { type: 'sine', gain: 0.2, slideTo: 620 });
+        this.playTone(440, 0.065, { type: 'sine', gain: 0.18, slideTo: 600 });
       }
     }
 
     playMatch(combo = 1) {
       if (!this.sfxEnabled) return;
-      const pitchBoost = Math.min(1.5, 1 + (combo - 1) * 0.1);
+      const pitchBoost = Math.min(1.45, 1 + (combo - 1) * 0.1);
       if (this.currentTheme === 'pokemon') {
-        // Pokeball capture ding-sparkle
-        this.playTone(587.33 * pitchBoost, 0.12, { type: 'square', gain: 0.12, filterFreq: 2200 });
-        this.playTone(880 * pitchBoost, 0.16, { type: 'triangle', gain: 0.2, delay: 0.09 });
-        this.playTone(1174.66 * pitchBoost, 0.28, { type: 'sine', gain: 0.24, delay: 0.18 });
+        this.playTone(587.33 * pitchBoost, 0.11, { type: 'square', gain: 0.11, filterFreq: 2100 });
+        this.playTone(880 * pitchBoost, 0.14, { type: 'triangle', gain: 0.18, delay: 0.08 });
+        this.playTone(1174.66 * pitchBoost, 0.24, { type: 'sine', gain: 0.2, delay: 0.16 });
       } else if (this.currentTheme === 'marvel') {
-        // Heroic fifth power chord chime
-        this.playTone(329.63 * pitchBoost, 0.2, { type: 'sawtooth', gain: 0.15, filterFreq: 1400 });
-        this.playTone(493.88 * pitchBoost, 0.26, { type: 'sawtooth', gain: 0.16, delay: 0.08, filterFreq: 1600 });
-        this.playTone(659.25 * pitchBoost, 0.34, { type: 'triangle', gain: 0.22, delay: 0.15 });
+        this.playTone(329.63 * pitchBoost, 0.18, { type: 'sawtooth', gain: 0.14, filterFreq: 1350 });
+        this.playTone(493.88 * pitchBoost, 0.24, { type: 'sawtooth', gain: 0.15, delay: 0.08, filterFreq: 1500 });
+        this.playTone(659.25 * pitchBoost, 0.3, { type: 'triangle', gain: 0.2, delay: 0.14 });
       } else {
-        this.playTone(523.25 * pitchBoost, 0.12, { type: 'triangle', gain: 0.22 });
-        this.playTone(659.25 * pitchBoost, 0.18, { type: 'triangle', gain: 0.24, delay: 0.08 });
+        this.playTone(523.25 * pitchBoost, 0.11, { type: 'triangle', gain: 0.2 });
+        this.playTone(659.25 * pitchBoost, 0.16, { type: 'triangle', gain: 0.22, delay: 0.07 });
       }
     }
 
     playMismatch() {
       if (!this.sfxEnabled) return;
-      this.playTone(220, 0.16, { type: 'sawtooth', gain: 0.12, filterFreq: 600, slideTo: 155 });
-      this.playTone(165, 0.18, { type: 'triangle', gain: 0.14, delay: 0.09, slideTo: 120 });
+      this.playTone(220, 0.14, { type: 'sawtooth', gain: 0.11, filterFreq: 560, slideTo: 155 });
+      this.playTone(165, 0.16, { type: 'triangle', gain: 0.12, delay: 0.08, slideTo: 120 });
     }
 
     playVictory() {
@@ -314,34 +341,34 @@
           : [523.25, 659.25, 783.99, 1046.5];
 
       notes.forEach((freq, i) => {
-        this.playTone(freq, i === notes.length - 1 ? 0.55 : 0.18, {
+        this.playTone(freq, i === notes.length - 1 ? 0.5 : 0.16, {
           type: this.currentTheme === 'marvel' ? 'sawtooth' : 'triangle',
-          gain: 0.2,
-          delay: i * 0.11,
-          filterFreq: 1800
+          gain: 0.19,
+          delay: i * 0.1,
+          filterFreq: 1700
         });
       });
 
       const theme = MG.THEMES && MG.THEMES[this.currentTheme];
       if (theme && theme.catchphrase) {
-        window.setTimeout(() => this.speakCatchphrase(theme.catchphrase), 380);
+        window.setTimeout(() => this.speakCatchphrase(theme.catchphrase), 360);
       }
     }
 
     playReward() {
       if (!this.sfxEnabled) return;
       [659.25, 880, 1046.5, 1318.5].forEach((freq, i) => {
-        this.playTone(freq, 0.22, { type: 'sine', gain: 0.22, delay: i * 0.08 });
+        this.playTone(freq, 0.2, { type: 'sine', gain: 0.2, delay: i * 0.075 });
       });
     }
 
     speakCatchphrase(text) {
-      if (!this.sfxEnabled || !('speechSynthesis' in window)) return;
+      if (!this.sfxEnabled || !('speechSynthesis' in window) || document.hidden) return;
       try {
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
-        utter.rate = this.currentTheme === 'pokemon' ? 1.12 : 0.96;
-        utter.pitch = this.currentTheme === 'pokemon' ? 1.2 : 0.88;
+        utter.rate = this.currentTheme === 'pokemon' ? 1.1 : 0.96;
+        utter.pitch = this.currentTheme === 'pokemon' ? 1.18 : 0.9;
         utter.volume = 0.85;
         window.speechSynthesis.speak(utter);
       } catch (_err) {
