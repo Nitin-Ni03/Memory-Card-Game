@@ -1,0 +1,292 @@
+/* Shared Dynamic Background Layer */
+.theme-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bg-gradient {
+  position: absolute;
+  inset: 0;
+  transition: background 600ms ease;
+}
+
+.bg-grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: radial-gradient(circle at 50% 42%, rgba(0, 0, 0, 0.9), transparent 80%);
+  -webkit-mask-image: radial-gradient(circle at 50% 42%, rgba(0, 0, 0, 0.9), transparent 80%);
+}
+
+.bg-particles {
+  position: absolute;
+  inset: 0;
+}
+
+.bg-particle {
+  position: absolute;
+  bottom: -24px;
+  border-radius: 50%;
+  opacity: 0;
+  animation: particleRise var(--dur, 12s) linear var(--delay, 0s) infinite;
+}
+
+@keyframes particleRise {
+  0% {
+    opacity: 0;
+    transform: translateY(0) translateX(0) scale(0.7);
+  }
+  15% {
+    opacity: 0.72;
+  }
+  80% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-110vh) translateX(var(--drift, 32px)) scale(1.25);
+  }
+}
+
+.bg-emblem {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: scale(0.92);
+  transition: opacity 550ms ease, transform 550ms ease;
+}
+
+.bg-emblem svg {
+  width: min(76vw, 560px);
+  height: min(76vw, 560px);
+}
+
+.spin-slow {
+  transform-origin: 200px 200px;
+  animation: spinCW 28s linear infinite;
+}
+
+.spin-very-slow {
+  transform-origin: 200px 200px;
+  animation: spinCW 42s linear infinite;
+}
+
+.spin-reverse {
+  transform-origin: 200px 200px;
+  animation: spinCCW 32s linear infinite;
+}
+
+@keyframes spinCW {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes spinCCW {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+/* =========================================================
+   MARVEL DOOMSDAY THEME
+   ========================================================= */
+[data-theme="marvel"] {
+  --accent: #22c55e;
+  --accent-2: #facc15;
+  --accent-glow: rgba(34, 197, 94, 0.45);
+  --surface: rgba(9, 20, 16, 0.74);
+  --surface-strong: rgba(7, 17, 13, 0.94);
+  --surface-border: rgba(74, 222, 128, 0.28);
+  --text: #f0fdf4;
+  --text-muted: #9ec0ab;
+  --card-front-bg:
+    radial-gradient(circle at 50% 35%, rgba(34, 197, 94, 0.34), transparent 58%),
+    linear-gradient(155deg, #0e2c1d 0%, #07130d 62%, #1d0c11 100%);
+  --card-back-bg:
+    radial-gradient(circle at 50% 28%, rgba(255, 255, 255, 0.08), transparent 60%),
+    linear-gradient(160deg, #10241b 0%, #0a1412 100%);
+}
+
+[data-theme="marvel"] .bg-gradient {
+  background:
+    radial-gradient(circle at 20% 18%, rgba(34, 197, 94, 0.26), transparent 44%),
+    radial-gradient(circle at 82% 20%, rgba(220, 38, 38, 0.22), transparent 42%),
+    radial-gradient(circle at 50% 85%, rgba(250, 204, 21, 0.14), transparent 46%),
+    linear-gradient(160deg, #040d09 0%, #091813 48%, #15090d 100%);
+}
+
+[data-theme="marvel"] .emblem-marvel {
+  opacity: 0.26;
+  transform: scale(1);
+  animation: marvelPulse 6s ease-in-out infinite;
+}
+
+@keyframes marvelPulse {
+  0%, 100% { opacity: 0.22; transform: scale(1); }
+  50% { opacity: 0.34; transform: scale(1.03); }
+}
+
+[data-theme="marvel"] .card-front::before {
+  content: 'A';
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.5vw, 2.9rem);
+  font-weight: 900;
+  color: #4ade80;
+  width: 56%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px solid rgba(74, 222, 128, 0.65);
+  display: grid;
+  place-items: center;
+  text-shadow: 0 0 18px rgba(34, 197, 94, 0.85);
+  box-shadow: inset 0 0 18px rgba(34, 197, 94, 0.3), 0 0 16px rgba(250, 204, 21, 0.25);
+}
+
+[data-theme="marvel"] .bg-particle {
+  background: radial-gradient(circle, #fde047 0%, #22c55e 70%, transparent 100%);
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.8);
+}
+
+/* =========================================================
+   POKEMON LEGENDS THEME
+   ========================================================= */
+[data-theme="pokemon"] {
+  --accent: #facc15;
+  --accent-2: #ef4444;
+  --accent-glow: rgba(250, 204, 21, 0.48);
+  --surface: rgba(15, 23, 52, 0.74);
+  --surface-strong: rgba(11, 18, 42, 0.94);
+  --surface-border: rgba(250, 204, 21, 0.3);
+  --text: #fefce8;
+  --text-muted: #b6c5e8;
+  --card-front-bg:
+    linear-gradient(180deg, #dc2626 0%, #b91c1c 46%, #0f172a 46%, #0f172a 54%, #f8fafc 54%, #e2e8f0 100%);
+  --card-back-bg:
+    radial-gradient(circle at 50% 30%, rgba(250, 204, 21, 0.14), transparent 58%),
+    linear-gradient(160deg, #172554 0%, #0f172a 100%);
+}
+
+[data-theme="pokemon"] .bg-gradient {
+  background:
+    radial-gradient(circle at 18% 18%, rgba(239, 68, 68, 0.32), transparent 44%),
+    radial-gradient(circle at 82% 24%, rgba(250, 204, 21, 0.25), transparent 44%),
+    radial-gradient(circle at 50% 88%, rgba(56, 189, 248, 0.26), transparent 48%),
+    linear-gradient(160deg, #0b1636 0%, #142857 52%, #29132e 100%);
+}
+
+[data-theme="pokemon"] .emblem-pokemon {
+  opacity: 0.4;
+  transform: scale(1);
+}
+
+[data-theme="pokemon"] .card-front::before {
+  content: '';
+  width: 34%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #f8fafc;
+  border: 6px solid #0f172a;
+  box-shadow: 0 0 0 3px #facc15, 0 0 18px rgba(250, 204, 21, 0.55);
+  transition: transform 280ms ease;
+}
+
+[data-theme="pokemon"] .card:hover .card-front::before {
+  transform: scale(1.14) rotate(20deg);
+}
+
+[data-theme="pokemon"] .bg-particle {
+  background: radial-gradient(circle, #fef08a 0%, #facc15 65%, transparent 100%);
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.85);
+}
+
+/* =========================================================
+   CLASSIC ARCADE THEME
+   ========================================================= */
+[data-theme="classic"] {
+  --accent: #38bdf8;
+  --accent-2: #a78bfa;
+  --accent-glow: rgba(56, 189, 248, 0.42);
+  --surface: rgba(15, 28, 48, 0.72);
+  --surface-strong: rgba(10, 20, 38, 0.94);
+  --surface-border: rgba(148, 197, 255, 0.25);
+  --text: #f0f9ff;
+  --text-muted: #a5c4e0;
+  --card-front-bg:
+    radial-gradient(circle at 30% 25%, rgba(167, 139, 250, 0.35), transparent 55%),
+    linear-gradient(155deg, #2563eb 0%, #0ea5e9 100%);
+  --card-back-bg:
+    radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.16), transparent 65%),
+    linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
+}
+
+[data-theme="classic"] .bg-gradient {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.3), transparent 44%),
+    radial-gradient(circle at 85% 80%, rgba(167, 139, 250, 0.28), transparent 46%),
+    linear-gradient(155deg, #0b1629 0%, #102a49 52%, #1e1b4b 100%);
+}
+
+[data-theme="classic"] .emblem-classic {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.classic-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(50px);
+  opacity: 0.35;
+  animation: orbDrift 14s ease-in-out infinite;
+}
+
+.orb-1 {
+  width: 280px;
+  height: 280px;
+  background: #38bdf8;
+  top: 10%;
+  left: 12%;
+}
+
+.orb-2 {
+  width: 320px;
+  height: 320px;
+  background: #a78bfa;
+  bottom: 12%;
+  right: 10%;
+  animation-delay: -5s;
+}
+
+.orb-3 {
+  width: 220px;
+  height: 220px;
+  background: #2dd4bf;
+  top: 52%;
+  left: 44%;
+  animation-delay: -9s;
+}
+
+@keyframes orbDrift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(26px, -22px) scale(1.08); }
+}
+
+[data-theme="classic"] .card-front::before {
+  content: '?';
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 4.5vw, 3rem);
+  font-weight: 900;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+[data-theme="classic"] .bg-particle {
+  background: radial-gradient(circle, #bae6fd 0%, #38bdf8 70%, transparent 100%);
+}
