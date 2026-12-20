@@ -431,6 +431,27 @@
     document.getElementById('victory-modal')?.addEventListener('click', (e) => {
       if (e.target.id === 'victory-modal') MG.ui.hideVictoryModal();
     });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        MG.ui.hideVictoryModal();
+      } else if (
+        (e.key === 'r' || e.key === 'R') &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        document.getElementById('view-play')?.classList.contains('active')
+      ) {
+        startGame();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      const canvas = document.getElementById('fx-canvas');
+      if (canvas) {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+    });
   }
 
   function init() {
