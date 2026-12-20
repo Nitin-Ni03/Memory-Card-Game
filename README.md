@@ -1,103 +1,71 @@
-# Memory Card Game
+# Memory Arena — Marvel Doomsday & Pokémon Edition
 
-An interactive memory matching game built with vanilla JavaScript, HTML, and CSS. Test your memory by finding matching pairs of cards!
+An interactive, animated memory card game built with vanilla **HTML5, CSS3, and JavaScript** featuring switchable pop-culture themes, Web Audio theme music & sound effects, a Scoreboard & History dashboard with improvement tracking, and a Challenges & Rewards progression system.
 
-## 🎮 How to Play
+## ✨ What's New
 
-1. Click on cards to flip them and reveal hidden images or symbols
-2. Try to find matching pairs of cards
-3. Keep track of your moves and time
-4. Match all pairs to complete the game
-5. Challenge yourself to finish with the fewest moves possible
+### 🎭 3 Dynamic Themes
+- **Marvel Doomsday** *(Trending)* — Doctor Doom, Captain America, Iron Man, Thor, Spider-Man, Hulk, Black Panther, Doctor Strange, Scarlet Witch, Loki, Deadpool, and Wolverine with custom inline SVG emblems, an animated **Avengers "A" logo** centerpiece background, drifting emerald/gold embers, and a heroic synthesized anthem.
+- **Pokémon Legends** *(Fan Faves)* — Pikachu, Charizard, Mewtwo, Gengar, Eevee, Lucario, Greninja, Squirtle, Bulbasaur, Snorlax, Rayquaza, and Jigglypuff featuring official PokéAPI artwork (with inline SVG Pokéball fallbacks for offline play), an animated rotating Pokéball background, and *"Gotta Catch 'Em All!"* sound & voice effects.
+- **Classic Arcade** *(OG Mode)* — Crisp classic fruit pairs with a glowing modern arcade backdrop.
 
-## ✨ Features
+### 🔊 Web Audio Music, SFX & Voice Effects
+- Zero external MP3 dependencies — all background music loops and match/mismatch/combo/victory sound effects are synthesized live via the **Web Audio API**.
+- Optional **Music** and **SFX** toggles (saved in `localStorage`).
+- Theme catchphrase button & victory callouts via the **Web Speech API** (*"Avengers, assemble!"* / *"Gotta catch 'em all!"*).
 
-- **Interactive Gameplay** - Click-to-flip card mechanics with smooth animations
-- **Scoring System** - Track your performance with move counter and timer
-- **Responsive Design** - Works seamlessly on desktop, tablet, and mobile devices
-- **Dynamic DOM Manipulation** - Real-time updates using JavaScript event handling
-- **Animated Transitions** - Smooth card flip and match animations for better UX
-- **Reset Functionality** - Start a new game anytime
-- **Progress Tracking** - Visual feedback for matched pairs and game completion
+### 🎨 Creative Animated UI
+- 3D springy card flips, hover sheen, combo streak pop-ups, mismatch shakes, match pulse glows, and confetti victory bursts.
+- Difficulty selector: **Easy (4×3)**, **Medium (4×4)**, and **Hard (6×4)**.
+- Keyboard shortcuts (`R` for New Round, `Esc` to close modals) and `prefers-reduced-motion` support.
 
-## 🛠️ Technologies Used
+### 🏆 Scoreboard, History & Improvement Tracking
+- Dedicated **Scoreboard & History** view with personal stats (Total Wins, High Score, Best Time, Best Combo).
+- Interactive SVG **Performance Improvement Trend** chart tracking score progression across recent matches.
+- Filterable **Top Leaderboard** (by theme and difficulty) and full **Match History Log** persisted in `localStorage`.
 
-- **HTML5** - Semantic markup and game structure
-- **CSS3** - Responsive styling, animations, and transitions
-- **JavaScript (Vanilla)** - Game logic, DOM manipulation, and event handling
+### 🎯 Challenges, Tasks & Rewards
+- 10 unlockable challenges covering first victory, theme mastery, speed runs, high accuracy, combo streaks, hard mode conquest, and high scores.
+- Earn **XP**, level up through 6 ranks (*Rookie Trainer* → *Doomsday Legend*), claim badges/trophies/titles, and show them off in the **Trophy Showcase**.
 
 ## 📁 Project Structure
 
 ```
 Memory_cardgameNi3/
-├── index.html      # Main HTML file with game structure
-├── style.css       # Styling and animations
-├── script.js       # Game logic and event handlers
-└── README.md       # Project documentation
+├── index.html          # App shell, SVG theme emblems, multi-view layout
+├── style.css           # Base design system, cards, HUD, tables, modals
+├── themes.css          # Marvel Doomsday, Pokémon, and Classic visual themes
+├── js/
+│   ├── data.js         # Theme decks, SVG artwork, difficulties, ranks, challenges
+│   ├── audio.js        # Web Audio API music loops, SFX, and voice callouts
+│   ├── storage.js      # localStorage persistence, leaderboard & analytics
+│   ├── challenges.js   # Challenge evaluation, reward claiming & XP ranking
+│   ├── ui.js           # Scoreboard chart, history, challenges, confetti & toasts
+│   └── game.js         # Core game loop, shuffle, combos & event wiring
+└── README.md           # Project documentation
 ```
 
 ## 🚀 Getting Started
 
-### Prerequisites
-- A modern web browser (Chrome, Firefox, Safari, Edge)
-
-### Installation
-
-1. Clone or download this repository
-2. Open `index.html` in your web browser
-3. Start playing!
+1. Clone or download this repository.
+2. Open `index.html` directly in any modern browser (Chrome, Edge, Firefox, Safari) — no build tools or local server required!
 
 ```bash
-# Navigate to the project directory
-cd Memory_cardgameNi3
-
-# Open in your default browser (Windows)
+git clone https://github.com/Nitin-Ni03/Memory-Card-Game.git
+cd Memory-Card-Game
 start index.html
-
-# Or open manually by double-clicking index.html
 ```
 
-## 📸 Screenshots
+## 🎮 Controls & Shortcuts
 
-[Add screenshots of your game here]
-
-## 🎯 Game Rules
-
-- Each card hides a matching symbol or image
-- Flip two cards at a time
-- If they match, they stay revealed
-- If they don't match, they flip back
-- The game ends when all pairs are matched
-- Try to complete the game with minimum moves and time!
-
-## 🤝 Contributing
-
-Contributions are welcome! Here's how you can help:
-
-1. Fork the repository
-2. Create a new branch (`git checkout -b feature/improvement`)
-3. Make your changes
-4. Commit your changes (`git commit -m 'Add improvement'`)
-5. Push to the branch (`git push origin feature/improvement`)
-6. Open a Pull Request
+| Action | Control |
+| --- | --- |
+| Flip Card | Click / Tap / `Enter` or `Space` |
+| New Round | **New Round** button or press `R` |
+| Toggle Theme Music | **Music On/Off** button |
+| Toggle SFX & Voice | **SFX On/Off** button |
+| Close Victory Modal | `Esc` or click backdrop |
 
 ## 📝 License
 
-This project is open source and available for personal and educational use.
-
-## 💡 Future Enhancements
-
-- [ ] Difficulty levels (Easy, Medium, Hard)
-- [ ] Sound effects
-- [ ] Leaderboard for high scores
-- [ ] Multiple game themes
-- [ ] Touch-friendly mobile interface improvements
-- [ ] Dark mode
-
-## 📧 Contact
-
-Feel free to reach out with suggestions or feedback!
-
----
-
-Enjoy the game! 🎉
+Open source and free for personal and educational use.
