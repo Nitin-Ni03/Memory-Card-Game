@@ -21,28 +21,28 @@
     });
   }
 
-  // Spawn ambient rising particles inside the dynamic background layer
+  // Spawn a light set of ambient rising particles (disabled visually on Classic via CSS)
   function seedParticles() {
     const container = document.getElementById('bg-particles');
     if (!container) return;
     container.innerHTML = '';
 
-    const count = 22;
+    const count = 9;
     for (let i = 0; i < count; i += 1) {
       const p = document.createElement('span');
       p.className = 'bg-particle';
-      const size = 4 + Math.random() * 8;
+      const size = 4 + Math.random() * 5;
       p.style.width = `${size}px`;
       p.style.height = `${size}px`;
-      p.style.left = `${Math.random() * 100}%`;
-      p.style.setProperty('--dur', `${8 + Math.random() * 10}s`);
+      p.style.left = `${8 + i * 10 + Math.random() * 5}%`;
+      p.style.setProperty('--dur', `${12 + Math.random() * 8}s`);
       p.style.setProperty('--delay', `${-Math.random() * 12}s`);
-      p.style.setProperty('--drift', `${(Math.random() - 0.5) * 90}px`);
+      p.style.setProperty('--drift', `${(Math.random() - 0.5) * 60}px`);
       container.appendChild(p);
     }
   }
 
-  // Lightweight canvas confetti burst
+  // Fast, capped canvas confetti burst
   let confettiFrame = null;
   function launchConfetti(themeId) {
     const canvas = document.getElementById('fx-canvas');
@@ -53,51 +53,60 @@
 
     const palette =
       themeId === 'marvel'
-        ? ['#22c55e', '#facc15', '#ef4444', '#86efac', '#ffffff']
+        ? ['#22c55e', '#facc15', '#ef4444', '#86efac']
         : themeId === 'pokemon'
-        ? ['#facc15', '#ef4444', '#38bdf8', '#f8fafc', '#a855f7']
-        : ['#38bdf8', '#a78bfa', '#34d399', '#fbbf24', '#f8fafc'];
+        ? ['#facc15', '#ef4444', '#38bdf8', '#a855f7']
+        : ['#2563eb', '#0ea5e9', '#10b981', '#f59e0b'];
 
-    const pieces = Array.from({ length: 110 }, () => ({
-      x: canvas.width * (0.2 + Math.random() * 0.6),
-      y: canvas.height * 0.3,
-      vx: (Math.random() - 0.5) * 14,
-      vy: -6 - Math.random() * 11,
-      size: 6 + Math.random() * 7,
+    const pieces = Array.from({ length: 56 }, () => ({
+      x: canvas.width * (0.25 + Math.random() * 0.5),
+      y: canvas.height * 0.28,
+      vx: (Math.random() - 0.5) * 13,
+      vy: -6 - Math.random() * 10,
+      size: 6 + Math.random() * 6,
       rot: Math.random() * Math.PI * 2,
-      vRot: (Math.random() - 0.5) * 0.25,
+      vRot: (Math.random() - 0.5) * 0.22,
       color: palette[Math.floor(Math.random() * palette.length)],
       alpha: 1
     }));
 
     if (confettiFrame) window.cancelAnimationFrame(confettiFrame);
+    const startTime = performance.now();
 
-    function step() {
+    function step(now) {
+      if (now - startTime > 2600) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confettiFrame = null;
+        return;
+      }
+
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       let alive = 0;
 
-      pieces.forEach((p) => {
+      for (let i = 0; i < pieces.length; i += 1) {
+        const p = pieces[i];
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.34;
+        p.vy += 0.36;
         p.rot += p.vRot;
-        if (p.y > canvas.height * 0.72) p.alpha -= 0.025;
-        if (p.alpha <= 0) return;
+        if (p.y > canvas.height * 0.68) p.alpha -= 0.032;
+        if (p.alpha <= 0) continue;
 
         alive += 1;
         ctx.save();
-        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.globalAlpha = p.alpha;
         ctx.translate(p.x, p.y);
         ctx.rotate(p.rot);
         ctx.fillStyle = p.color;
         ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.66);
         ctx.restore();
-      });
+      }
 
       if (alive > 0) {
         confettiFrame = window.requestAnimationFrame(step);
       } else {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confettiFrame = null;
       }
     }
 
@@ -108,25 +117,26 @@
     const stack = document.getElementById('toast-stack');
     if (!stack) return;
 
+    // Limit concurrent toasts to avoid clutter
+    while (stack.children.length >= 3) {
+      stack.firstElementChild.remove();
+    }
+
     const el = document.createElement('div');
     el.className = 'toast';
     el.innerHTML = `<span>${icon}</span><span>${escapeHtml(message)}</span>`;
     stack.appendChild(el);
 
     window.setTimeout(() => {
-      el.style.transition = 'opacity 250ms ease, transform 250ms ease';
-      el.style.opacity = '0';
-      el.style.transform = 'translateX(24px)';
-      window.setTimeout(() => el.remove(), 260);
-    }, 3200);
+      el.remove();
+    }, 2800);
   }
 
   function showComboBanner(combo) {
     const el = document.getElementById('combo-float');
     if (!el || combo < 2) return;
-    el.textContent = combo >= 4 ? `🔥 UNSTOPPABLE ${combo}× COMBO!` : `⚡ ${combo}× STREAK!`;
+    el.textContent = combo >= 4 ? `🔥 ${combo}× COMBO!` : `⚡ ${combo}× STREAK!`;
     el.classList.remove('show');
-    // Force reflow to restart animation cleanly
     void el.offsetWidth;
     el.classList.add('show');
   }
@@ -179,22 +189,21 @@
       <svg viewBox="0 0 ${width} ${height}" class="trend-svg" role="img" aria-label="Score progression line chart">
         <defs>
           <linearGradient id="trend-area" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.45"/>
+            <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.35"/>
             <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.02"/>
           </linearGradient>
         </defs>
-        <line x1="${padX}" y1="${height - padY}" x2="${width - padX}" y2="${height - padY}" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
-        <line x1="${padX}" y1="${padY}" x2="${width - padX}" y2="${padY}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 6" stroke-width="1"/>
+        <line x1="${padX}" y1="${height - padY}" x2="${width - padX}" y2="${height - padY}" stroke="var(--surface-border)" stroke-width="1"/>
         <path d="${areaPath}" fill="url(#trend-area)"/>
-        <path d="${linePath}" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="${linePath}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
         ${points
           .map(
             (p, idx) => `
-          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5.5" fill="var(--accent-2)" stroke="#0b1220" stroke-width="2">
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="var(--accent-2)" stroke="var(--surface-strong)" stroke-width="2">
             <title>Game #${idx + 1}: ${p.g.score} pts • ${p.g.time}s • ${p.g.accuracy}% acc</title>
           </circle>
-          <text x="${p.x.toFixed(1)}" y="${(p.y - 11).toFixed(1)}" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">${p.g.score}</text>
-          <text x="${p.x.toFixed(1)}" y="${height - 6}" text-anchor="middle" fill="#94a3b8" font-size="10">#${idx + 1}</text>
+          <text x="${p.x.toFixed(1)}" y="${(p.y - 11).toFixed(1)}" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700">${p.g.score}</text>
+          <text x="${p.x.toFixed(1)}" y="${height - 6}" text-anchor="middle" fill="var(--text-muted)" font-size="10">#${idx + 1}</text>
         `
           )
           .join('')}
@@ -208,7 +217,6 @@
     const filterTheme = document.getElementById('filter-theme')?.value || 'all';
     const filterDiff = document.getElementById('filter-difficulty')?.value || 'all';
 
-    // Improvement summary cards
     const summaryEl = document.getElementById('improvement-summary');
     if (summaryEl) {
       const scoreDelta = summary.prevAvgScore ? summary.recentAvgScore - summary.prevAvgScore : 0;
@@ -239,7 +247,6 @@
 
     renderTrendChart(state.history);
 
-    // Leaderboard Table
     const lbEl = document.getElementById('leaderboard-table');
     const leaders = MG.storage.getLeaderboard({ theme: filterTheme, difficulty: filterDiff });
     if (lbEl) {
@@ -285,7 +292,6 @@
       }
     }
 
-    // Match History Table
     const historyEl = document.getElementById('history-table');
     if (historyEl) {
       if (!state.history.length) {
@@ -319,7 +325,7 @@
                       <td>${g.time}s</td>
                       <td>${g.moves}</td>
                       <td>${g.accuracy}%</td>
-                      <td style="color: var(--accent-2); font-weight: 700;">+${g.xpEarned} XP</td>
+                      <td class="xp-tag">+${g.xpEarned} XP</td>
                     </tr>
                   `;
                 })
@@ -331,84 +337,84 @@
     }
   }
 
-  function renderChallenges(onClaim) {
+  // Render Challenges & Rewards inside the dedicated Challenges Dropdown
+  function renderChallengesMenu(onClaim) {
+    const container = document.getElementById('challenges-menu');
+    if (!container) return;
+
     const state = MG.storage.getState();
     const { statuses } = MG.challenges.evaluateChallenges();
     const rank = MG.challenges.getRankInfo(state.stats.xp);
+    const unlockedCount = statuses.filter((c) => c.claimed || c.completed).length;
 
-    const banner = document.getElementById('rank-banner');
-    if (banner) {
-      banner.innerHTML = `
-        <div class="rank-avatar">${rank.current.icon}</div>
-        <div class="rank-body">
-          <div class="rank-heading">
-            <h2>${escapeHtml(state.equippedTitle || rank.current.title)}</h2>
-            <span class="rank-level">Level ${rank.current.level} • ${state.stats.xp.toLocaleString()} XP</span>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" style="width: ${rank.progress}%"></div>
-          </div>
-          <div class="rank-caption">
-            ${
-              rank.next
-                ? `${rank.next.minXp - state.stats.xp} XP needed for <strong>${escapeHtml(rank.next.title)}</strong> (${rank.next.icon})`
-                : 'Max rank reached! You are a true Doomsday Legend!'
-            }
-          </div>
+    container.innerHTML = `
+      <div class="dd-rank-bar">
+        <div class="dd-rank-top">
+          <strong>${rank.current.icon} ${escapeHtml(state.equippedTitle || rank.current.title)}</strong>
+          <span class="dd-rank-xp">Lvl ${rank.current.level} • ${state.stats.xp.toLocaleString()} XP</span>
         </div>
-      `;
-    }
-
-    const showcase = document.getElementById('trophy-showcase');
-    if (showcase) {
-      showcase.innerHTML = statuses
-        .map(
-          (c) => `
-        <div class="trophy-item ${c.claimed || c.completed ? 'unlocked' : ''}">
-          <div class="trophy-icon">${c.rewardIcon}</div>
-          <div class="trophy-title">${escapeHtml(c.rewardTitle)}</div>
-          <div class="trophy-type">${c.claimed ? 'Claimed' : c.completed ? 'Ready!' : c.rewardType}</div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width: ${rank.progress}%"></div>
         </div>
-      `
-        )
-        .join('');
-    }
+        <div class="dd-rank-sub">
+          ${
+            rank.next
+              ? `${rank.next.minXp - state.stats.xp} XP to <strong>${escapeHtml(rank.next.title)}</strong> • ${unlockedCount}/${statuses.length} trophies`
+              : `Max rank achieved! • ${unlockedCount}/${statuses.length} trophies`
+          }
+        </div>
+      </div>
 
-    const grid = document.getElementById('challenges-grid');
-    if (grid) {
-      grid.innerHTML = statuses
-        .map(
-          (c) => `
-        <div class="challenge-card ${c.completed ? 'completed' : ''} ${c.claimed ? 'claimed' : ''}">
-          <div class="challenge-top">
-            <div class="challenge-icon">${c.rewardIcon}</div>
-            <div class="challenge-info">
-              <h3>${escapeHtml(c.title)}</h3>
-              <p>${escapeHtml(c.desc)}</p>
+      <div class="dd-trophy-strip">
+        ${statuses
+          .map(
+            (c) => `
+          <span class="dd-trophy-pill ${c.claimed || c.completed ? '' : 'locked'}" title="${escapeHtml(c.rewardTitle)}">
+            ${c.rewardIcon} ${escapeHtml(c.rewardTitle.split(' ')[0])}
+          </span>
+        `
+          )
+          .join('')}
+      </div>
+
+      <div class="dd-challenge-list">
+        ${statuses
+          .map(
+            (c) => `
+          <div class="dd-challenge-item ${c.completed && !c.claimed ? 'completed' : ''}">
+            <div class="dd-ch-head">
+              <span class="dd-ch-icon">${c.rewardIcon}</span>
+              <div class="dd-ch-copy">
+                <div class="dd-ch-title">${escapeHtml(c.title)}</div>
+                <div class="dd-ch-desc">${escapeHtml(c.desc)}</div>
+              </div>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width: ${c.progressPct}%"></div>
+            </div>
+            <div class="dd-ch-foot">
+              <span>${c.progressValue}/${c.target} • <span class="xp-tag">+${c.xp} XP</span></span>
+              ${
+                c.claimed
+                  ? `<span style="color: var(--text-muted); font-weight: 700;">✓ Claimed</span>`
+                  : c.completed
+                  ? `<button class="dd-claim-btn" type="button" data-claim-id="${c.id}">Claim</button>`
+                  : `<span style="color: var(--text-muted);">${escapeHtml(c.rewardTitle)}</span>`
+              }
             </div>
           </div>
-          <div class="progress-track">
-            <div class="progress-fill" style="width: ${c.progressPct}%"></div>
-          </div>
-          <div class="challenge-footer">
-            <span>${c.progressValue}/${c.target} • <span class="xp-tag">+${c.xp} XP</span></span>
-            ${
-              c.claimed
-                ? `<button class="action-btn ghost" disabled>✓ Claimed</button>`
-                : c.completed
-                ? `<button class="action-btn primary claim-btn" data-claim-id="${c.id}" type="button">Claim Reward</button>`
-                : `<span style="color: var(--text-muted); font-weight: 600;">${escapeHtml(c.rewardTitle)}</span>`
-            }
-          </div>
-        </div>
-      `
-        )
-        .join('');
+        `
+          )
+          .join('')}
+      </div>
+    `;
 
-      grid.querySelectorAll('.claim-btn').forEach((btn) => {
-        btn.addEventListener('click', () => onClaim(btn.dataset.claimId));
+    container.querySelectorAll('.dd-claim-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        onClaim(btn.dataset.claimId);
       });
-    }
+    });
   }
 
   function showVictoryModal({ theme, record, isNewBest, newlyUnlocked }) {
@@ -431,7 +437,7 @@
       unlocksEl.classList.remove('hidden');
       unlocksEl.innerHTML = `
         <strong>🎁 Challenges Completed!</strong>
-        ${newlyUnlocked.map((c) => `<div>${c.rewardIcon} ${escapeHtml(c.title)} — <em>${escapeHtml(c.rewardTitle)}</em> (+${c.xp} XP ready to claim!)</div>`).join('')}
+        ${newlyUnlocked.map((c) => `<div>${c.rewardIcon} ${escapeHtml(c.title)} — <em>${escapeHtml(c.rewardTitle)}</em> (+${c.xp} XP ready!)</div>`).join('')}
       `;
     } else {
       unlocksEl.classList.add('hidden');
@@ -451,7 +457,7 @@
     showComboBanner,
     refreshHeader,
     renderScoreboard,
-    renderChallenges,
+    renderChallengesMenu,
     showVictoryModal,
     hideVictoryModal
   };

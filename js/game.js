@@ -29,7 +29,6 @@
     els.combo = document.getElementById('combo');
     els.comboCard = document.getElementById('combo-card');
     els.bestTime = document.getElementById('best-time');
-    els.themePicker = document.getElementById('theme-picker');
     els.diffPicker = document.getElementById('difficulty-picker');
     els.brandIcon = document.getElementById('brand-icon');
     els.themeTagline = document.getElementById('theme-tagline');
@@ -40,6 +39,16 @@
     els.musicLabel = document.getElementById('music-label');
     els.sfxBtn = document.getElementById('toggle-sfx');
     els.sfxLabel = document.getElementById('sfx-label');
+
+    els.themesDropdown = document.getElementById('themes-dropdown');
+    els.themesBtn = document.getElementById('themes-dropdown-btn');
+    els.themesMenu = document.getElementById('themes-menu');
+    els.currentThemeIcon = document.getElementById('current-theme-icon');
+    els.currentThemeName = document.getElementById('current-theme-name');
+
+    els.challengesDropdown = document.getElementById('challenges-dropdown');
+    els.challengesBtn = document.getElementById('challenges-dropdown-btn');
+    els.challengesMenu = document.getElementById('challenges-menu');
   }
 
   function shuffle(array) {
@@ -49,6 +58,38 @@
       [arr[i], arr[j]] = [arr[j], arr[i]];
     }
     return arr;
+  }
+
+  function closeAllDropdowns() {
+    if (els.themesDropdown) {
+      els.themesDropdown.classList.remove('open');
+      els.themesMenu.classList.add('hidden');
+      els.themesBtn.setAttribute('aria-expanded', 'false');
+    }
+    if (els.challengesDropdown) {
+      els.challengesDropdown.classList.remove('open');
+      els.challengesMenu.classList.add('hidden');
+      els.challengesBtn.setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  function toggleDropdown(which) {
+    const isThemes = which === 'themes';
+    const root = isThemes ? els.themesDropdown : els.challengesDropdown;
+    const btn = isThemes ? els.themesBtn : els.challengesBtn;
+    const menu = isThemes ? els.themesMenu : els.challengesMenu;
+    const willOpen = menu.classList.contains('hidden');
+
+    closeAllDropdowns();
+    if (!willOpen) return;
+
+    if (!isThemes) {
+      MG.ui.renderChallengesMenu(handleClaimReward);
+    }
+
+    root.classList.add('open');
+    menu.classList.remove('hidden');
+    btn.setAttribute('aria-expanded', 'true');
   }
 
   function applyTheme(themeId, { announce = false } = {}) {
@@ -61,43 +102,50 @@
     if (els.brandIcon) els.brandIcon.textContent = theme.icon;
     if (els.themeTagline) els.themeTagline.textContent = theme.tagline;
     if (els.catchphraseLabel) els.catchphraseLabel.textContent = theme.catchphrase;
+    if (els.currentThemeIcon) els.currentThemeIcon.textContent = theme.icon;
+    if (els.currentThemeName) els.currentThemeName.textContent = theme.shortName;
 
     MG.audio.setTheme(currentThemeId);
     MG.storage.updatePreferences({ theme: currentThemeId });
-    renderThemePicker();
+    renderThemesMenu();
 
     if (announce) {
       MG.ui.showToast(`${theme.name} activated!`, theme.icon);
-      MG.audio.speakCatchphrase(theme.catchphrase);
+      if (currentThemeId !== 'classic') {
+        MG.audio.speakCatchphrase(theme.catchphrase);
+      }
     }
   }
 
-  function renderThemePicker() {
-    if (!els.themePicker) return;
-    els.themePicker.innerHTML = Object.values(MG.THEMES)
+  function renderThemesMenu() {
+    if (!els.themesMenu) return;
+    els.themesMenu.innerHTML = Object.values(MG.THEMES)
       .map((theme) => {
         const active = theme.id === currentThemeId;
         return `
           <button
-            class="theme-tile ${active ? 'active' : ''}"
+            class="dd-item ${active ? 'active' : ''}"
             type="button"
+            role="menuitemradio"
+            aria-checked="${active}"
             data-theme-id="${theme.id}"
-            style="--tile-accent: ${theme.accent}; --tile-glow: ${theme.accent}66; --tile-bg: ${theme.accent}26;"
           >
-            <span class="theme-tile-icon">${theme.icon}</span>
-            <span class="theme-tile-copy">
-              <span class="theme-tile-name">${theme.name}</span>
-              <span class="theme-tile-sub">${theme.musicLabel}</span>
+            <span class="dd-item-icon">${theme.icon}</span>
+            <span class="dd-item-copy">
+              <span class="dd-item-name">${theme.name}</span>
+              <span class="dd-item-sub">${theme.musicLabel}</span>
             </span>
-            <span class="theme-chip">${theme.badge}</span>
+            <span class="dd-badge">${active ? 'ACTIVE' : theme.badge}</span>
           </button>
         `;
       })
       .join('');
 
-    els.themePicker.querySelectorAll('.theme-tile').forEach((btn) => {
-      btn.addEventListener('click', () => {
+    els.themesMenu.querySelectorAll('.dd-item').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
         const nextId = btn.dataset.themeId;
+        closeAllDropdowns();
         if (nextId === currentThemeId) return;
         applyTheme(nextId, { announce: true });
         startGame();
@@ -157,6 +205,7 @@
   function startTimer() {
     if (timerInterval) return;
     timerInterval = window.setInterval(() => {
+      if (document.hidden) return;
       timer += 1;
       els.timer.textContent = timer;
     }, 1000);
@@ -164,11 +213,13 @@
 
   function buildCardVisual(cardData) {
     if (cardData.image) {
+      const fitClass = cardData.imageFit === 'cover' ? 'fit-cover' : 'fit-contain';
       return `
         <img
           src="${cardData.image}"
           alt="${cardData.name}"
-          class="card-img"
+          class="card-img ${fitClass}"
+          decoding="async"
           loading="eager"
           data-fallback="true"
         />
@@ -202,7 +253,7 @@
     deck = shuffle([...selectedCards, ...selectedCards]);
 
     els.board.className = `game-board cols-${diff.cols}`;
-    els.board.innerHTML = '';
+    const frag = document.createDocumentFragment();
 
     deck.forEach((cardData, index) => {
       const card = document.createElement('button');
@@ -211,13 +262,13 @@
       card.dataset.id = cardData.id;
       card.setAttribute('aria-label', `Hidden memory card ${index + 1}`);
       card.style.setProperty('--card-accent', cardData.color);
-      card.style.animationDelay = `${Math.min(index * 28, 420)}ms`;
 
+      const paddedClass = cardData.imageFit === 'cover' ? '' : 'padded';
       card.innerHTML = `
         <div class="card-inner">
           <div class="card-front"></div>
           <div class="card-back">
-            <div class="card-art">${buildCardVisual(cardData)}</div>
+            <div class="card-art ${paddedClass}">${buildCardVisual(cardData)}</div>
             <div class="card-meta">
               <span class="card-name">${cardData.name}</span>
               <span class="card-tag">${cardData.tag}</span>
@@ -226,7 +277,6 @@
         </div>
       `;
 
-      // Graceful inline SVG fallback if Pokemon official artwork fails offline
       const img = card.querySelector('img[data-fallback]');
       if (img && cardData.svg) {
         img.addEventListener('error', () => {
@@ -235,9 +285,11 @@
       }
 
       card.addEventListener('click', () => flipCard(card));
-      els.board.appendChild(card);
+      frag.appendChild(card);
     });
 
+    els.board.innerHTML = '';
+    els.board.appendChild(frag);
     updateHud();
   }
 
@@ -245,6 +297,8 @@
     if (lockBoard || card.classList.contains('flipped') || card.classList.contains('matched')) {
       return;
     }
+
+    closeAllDropdowns();
 
     if (!gameStarted) {
       gameStarted = true;
@@ -260,7 +314,7 @@
       moves += 1;
       lockBoard = true;
       updateHud();
-      window.setTimeout(checkMatch, 560);
+      window.setTimeout(checkMatch, 520);
     }
   }
 
@@ -299,7 +353,7 @@
         second.classList.remove('flipped', 'mismatch');
         flipped = [];
         lockBoard = false;
-      }, 420);
+      }, 360);
     }
   }
 
@@ -338,10 +392,11 @@
 
     window.setTimeout(() => {
       MG.ui.showVictoryModal({ theme, record, isNewBest, newlyUnlocked });
-    }, 320);
+    }, 280);
   }
 
   function switchView(viewId) {
+    closeAllDropdowns();
     document.querySelectorAll('.nav-tab').forEach((tab) => {
       tab.classList.toggle('active', tab.dataset.view === viewId);
     });
@@ -351,8 +406,6 @@
 
     if (viewId === 'scoreboard') {
       MG.ui.renderScoreboard();
-    } else if (viewId === 'challenges') {
-      MG.ui.renderChallenges(handleClaimReward);
     }
   }
 
@@ -362,7 +415,7 @@
     MG.ui.launchConfetti(currentThemeId);
     MG.ui.showToast(`Claimed ${claimed.rewardTitle} (+${claimed.xp} XP)!`, claimed.rewardIcon);
     MG.ui.refreshHeader();
-    MG.ui.renderChallenges(handleClaimReward);
+    MG.ui.renderChallengesMenu(handleClaimReward);
   }
 
   function syncAudioButtons() {
@@ -377,6 +430,22 @@
   }
 
   function bindEvents() {
+    els.themesBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleDropdown('themes');
+    });
+
+    els.challengesBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleDropdown('challenges');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.dropdown')) {
+        closeAllDropdowns();
+      }
+    });
+
     els.restartBtn?.addEventListener('click', startGame);
 
     els.catchphraseBtn?.addEventListener('click', () => {
@@ -424,9 +493,10 @@
       MG.ui.hideVictoryModal();
       switchView('scoreboard');
     });
-    document.getElementById('modal-challenges')?.addEventListener('click', () => {
+    document.getElementById('modal-challenges')?.addEventListener('click', (e) => {
+      e.stopPropagation();
       MG.ui.hideVictoryModal();
-      switchView('challenges');
+      toggleDropdown('challenges');
     });
     document.getElementById('victory-modal')?.addEventListener('click', (e) => {
       if (e.target.id === 'victory-modal') MG.ui.hideVictoryModal();
@@ -434,6 +504,7 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        closeAllDropdowns();
         MG.ui.hideVictoryModal();
       } else if (
         (e.key === 'r' || e.key === 'R') &&
@@ -443,6 +514,10 @@
       ) {
         startGame();
       }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      document.body.classList.toggle('tab-hidden', document.hidden);
     });
 
     window.addEventListener('resize', () => {
@@ -461,7 +536,7 @@
     currentDifficultyId = MG.DIFFICULTIES[prefs.difficulty] ? prefs.difficulty : 'medium';
 
     MG.audio.setPreferences({
-      musicEnabled: false, // Wait for explicit user gesture due to browser autoplay policy
+      musicEnabled: false,
       sfxEnabled: prefs.sfxEnabled
     });
 
