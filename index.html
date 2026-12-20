@@ -11,71 +11,52 @@
   <link rel="stylesheet" href="themes.css">
 </head>
 <body data-theme="marvel">
-  <!-- Dynamic Animated Theme Background Layer -->
+  <!-- Lightweight Animated Theme Background Layer -->
   <div class="theme-bg" aria-hidden="true">
     <div class="bg-gradient"></div>
     <div class="bg-grid"></div>
     <div class="bg-particles" id="bg-particles"></div>
 
-    <!-- Creative Avengers "A" Emblem Background (visible on Marvel theme) -->
+    <!-- Avengers "A" Emblem Background (no expensive SVG Gaussian blur filter) -->
     <div class="bg-emblem emblem-marvel">
       <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="avengers-metal" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stop-color="#86efac"/>
-            <stop offset="42%" stop-color="#22c55e"/>
-            <stop offset="70%" stop-color="#0f766e"/>
+            <stop offset="45%" stop-color="#22c55e"/>
+            <stop offset="75%" stop-color="#0f766e"/>
             <stop offset="100%" stop-color="#facc15"/>
           </linearGradient>
-          <filter id="avengers-glow" x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="8" result="blur"/>
-            <feMerge>
-              <feMergeNode in="blur"/>
-              <feMergeNode in="SourceGraphic"/>
-            </feMerge>
-          </filter>
         </defs>
-        <g filter="url(#avengers-glow)">
-          <!-- Outer Doomsday orbit rings -->
-          <circle cx="200" cy="200" r="168" fill="none" stroke="url(#avengers-metal)" stroke-width="2" stroke-dasharray="18 12" opacity="0.5" class="spin-slow"/>
-          <circle cx="200" cy="200" r="144" fill="none" stroke="#22c55e" stroke-width="14" opacity="0.88"/>
-          <circle cx="200" cy="200" r="126" fill="none" stroke="#facc15" stroke-width="2" opacity="0.55"/>
-          <!-- Iconic Stylized A with arrow crossbar -->
-          <path d="M214 54 L268 54 L182 326 L124 326 L146 254 L208 254 L218 214 L158 214 L176 154 L214 54 Z" fill="url(#avengers-metal)" opacity="0.9"/>
-          <path d="M236 62 L286 62 L292 318 L242 318 L236 62 Z" fill="url(#avengers-metal)" opacity="0.9"/>
-          <polygon points="184,218 282,218 256,192 312,235 256,278 282,252 184,252" fill="#e2e8f0" opacity="0.92"/>
-        </g>
+        <circle cx="200" cy="200" r="168" fill="none" stroke="url(#avengers-metal)" stroke-width="2" stroke-dasharray="18 12" opacity="0.45" class="spin-slow"/>
+        <circle cx="200" cy="200" r="144" fill="none" stroke="#22c55e" stroke-width="14" opacity="0.82"/>
+        <circle cx="200" cy="200" r="126" fill="none" stroke="#facc15" stroke-width="2" opacity="0.5"/>
+        <path d="M214 54 L268 54 L182 326 L124 326 L146 254 L208 254 L218 214 L158 214 L176 154 L214 54 Z" fill="url(#avengers-metal)" opacity="0.88"/>
+        <path d="M236 62 L286 62 L292 318 L242 318 L236 62 Z" fill="url(#avengers-metal)" opacity="0.88"/>
+        <polygon points="184,218 282,218 256,192 312,235 256,278 282,252 184,252" fill="#e2e8f0" opacity="0.9"/>
       </svg>
     </div>
 
-    <!-- Creative Pokeball Emblem Background (visible on Pokemon theme) -->
+    <!-- Pokeball Emblem Background -->
     <div class="bg-emblem emblem-pokemon">
       <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <radialGradient id="poke-glow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#facc15" stop-opacity="0.35"/>
+            <stop offset="0%" stop-color="#facc15" stop-opacity="0.32"/>
             <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
           </radialGradient>
         </defs>
         <circle cx="200" cy="200" r="190" fill="url(#poke-glow)"/>
         <g class="spin-very-slow">
-          <circle cx="200" cy="200" r="138" fill="#f8fafc" fill-opacity="0.1" stroke="#facc15" stroke-width="5" opacity="0.5"/>
-          <path d="M62 200 A138 138 0 0 1 338 200 Z" fill="#ef4444" opacity="0.28"/>
-          <path d="M62 200 A138 138 0 0 0 338 200 Z" fill="#f8fafc" opacity="0.18"/>
-          <line x1="60" y1="200" x2="340" y2="200" stroke="#0f172a" stroke-width="20" opacity="0.55"/>
-          <circle cx="200" cy="200" r="44" fill="#0f172a" opacity="0.6"/>
+          <circle cx="200" cy="200" r="138" fill="#f8fafc" fill-opacity="0.08" stroke="#facc15" stroke-width="5" opacity="0.48"/>
+          <path d="M62 200 A138 138 0 0 1 338 200 Z" fill="#ef4444" opacity="0.26"/>
+          <path d="M62 200 A138 138 0 0 0 338 200 Z" fill="#f8fafc" opacity="0.16"/>
+          <line x1="60" y1="200" x2="340" y2="200" stroke="#0f172a" stroke-width="20" opacity="0.5"/>
+          <circle cx="200" cy="200" r="44" fill="#0f172a" opacity="0.55"/>
           <circle cx="200" cy="200" r="28" fill="#f8fafc" stroke="#facc15" stroke-width="5" opacity="0.7"/>
           <circle cx="200" cy="200" r="14" fill="#facc15" opacity="0.8"/>
         </g>
-        <circle cx="200" cy="200" r="168" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="14 14" opacity="0.45" class="spin-reverse"/>
       </svg>
-    </div>
-
-    <!-- Classic Floating Emblem Background -->
-    <div class="bg-emblem emblem-classic">
-      <div class="classic-orb orb-1"></div>
-      <div class="classic-orb orb-2"></div>
-      <div class="classic-orb orb-3"></div>
     </div>
   </div>
 
@@ -114,35 +95,68 @@
       </div>
     </header>
 
-    <!-- Primary Navigation Tabs -->
-    <nav class="nav-tabs" aria-label="Game Sections">
-      <button class="nav-tab active" data-view="play" type="button">
-        <span>🎮</span> Play Arena
-      </button>
-      <button class="nav-tab" data-view="scoreboard" type="button">
-        <span>🏆</span> Scoreboard &amp; History
-      </button>
-      <button class="nav-tab" data-view="challenges" type="button">
-        <span>🎯</span> Challenges &amp; Rewards
-        <span class="tab-badge hidden" id="challenge-badge">0</span>
-      </button>
+    <!-- Primary Navigation + Separate Themes & Challenges Dropdowns -->
+    <nav class="toolbar-row" aria-label="Game Navigation and Menus">
+      <div class="nav-tabs">
+        <button class="nav-tab active" data-view="play" type="button">
+          <span>🎮</span> Play Arena
+        </button>
+        <button class="nav-tab" data-view="scoreboard" type="button">
+          <span>🏆</span> Scoreboard &amp; History
+        </button>
+      </div>
+
+      <div class="dropdown-group">
+        <!-- Themes Dropdown -->
+        <div class="dropdown" id="themes-dropdown">
+          <button
+            class="dropdown-trigger"
+            id="themes-dropdown-btn"
+            type="button"
+            aria-expanded="false"
+            aria-haspopup="menu"
+          >
+            <span id="current-theme-icon">🛡️</span>
+            <span class="dd-text">Theme: <strong id="current-theme-name">Marvel</strong></span>
+            <span class="dd-chevron" aria-hidden="true">▾</span>
+          </button>
+          <div class="dropdown-menu hidden" id="themes-menu" role="menu" aria-label="Select Theme">
+            <!-- Populated by js/game.js -->
+          </div>
+        </div>
+
+        <!-- Challenges Dropdown -->
+        <div class="dropdown" id="challenges-dropdown">
+          <button
+            class="dropdown-trigger"
+            id="challenges-dropdown-btn"
+            type="button"
+            aria-expanded="false"
+            aria-haspopup="dialog"
+          >
+            <span>🎯</span>
+            <span class="dd-text">Challenges</span>
+            <span class="tab-badge hidden" id="challenge-badge">0</span>
+            <span class="dd-chevron" aria-hidden="true">▾</span>
+          </button>
+          <div class="dropdown-menu challenges-menu hidden" id="challenges-menu" role="dialog" aria-label="Challenges and Rewards">
+            <!-- Populated by js/ui.js -->
+          </div>
+        </div>
+      </div>
     </nav>
 
     <!-- PLAY VIEW -->
     <main>
       <section id="view-play" class="view active">
-        <div class="controls-panel glass-panel">
-          <div class="theme-picker" id="theme-picker" role="group" aria-label="Select Theme">
-            <!-- Populated dynamically by js/game.js -->
-          </div>
-
+        <div class="controls-panel surface-panel">
           <div class="difficulty-row">
             <div class="difficulty-pills" id="difficulty-picker" role="group" aria-label="Select Difficulty">
               <!-- Populated dynamically -->
             </div>
             <div class="quick-actions">
               <button class="action-btn ghost" id="play-catchphrase" type="button" title="Play Theme Line">
-                <span>⚡</span> <span id="catchphrase-btn-label">Avengers, Assemble!</span>
+                <span>⚡</span> <span id="catchphrase-btn-label">Avengers, assemble!</span>
               </button>
               <button class="action-btn primary" id="restart-game" type="button">
                 <span>↻</span> New Round
@@ -153,27 +167,27 @@
 
         <!-- Live Game HUD -->
         <div class="hud-grid">
-          <div class="hud-card glass-panel">
+          <div class="hud-card surface-panel">
             <span class="hud-label">Score</span>
             <span class="hud-value" id="score">0</span>
           </div>
-          <div class="hud-card glass-panel">
+          <div class="hud-card surface-panel">
             <span class="hud-label">Pairs</span>
             <span class="hud-value"><span id="pairs">0</span>/<span id="total-pairs">8</span></span>
           </div>
-          <div class="hud-card glass-panel">
+          <div class="hud-card surface-panel">
             <span class="hud-label">Moves</span>
             <span class="hud-value" id="moves">0</span>
           </div>
-          <div class="hud-card glass-panel">
+          <div class="hud-card surface-panel">
             <span class="hud-label">Time</span>
             <span class="hud-value"><span id="timer">0</span>s</span>
           </div>
-          <div class="hud-card glass-panel combo-card" id="combo-card">
+          <div class="hud-card surface-panel combo-card" id="combo-card">
             <span class="hud-label">Combo</span>
             <span class="hud-value" id="combo">0×</span>
           </div>
-          <div class="hud-card glass-panel">
+          <div class="hud-card surface-panel">
             <span class="hud-label">Best Time</span>
             <span class="hud-value" id="best-time">--</span>
           </div>
@@ -190,7 +204,7 @@
       <section id="view-scoreboard" class="view">
         <div class="summary-grid" id="improvement-summary"></div>
 
-        <div class="glass-panel panel-block">
+        <div class="surface-panel panel-block">
           <div class="panel-header">
             <div>
               <h2>Performance Improvement Trend</h2>
@@ -200,7 +214,7 @@
           <div id="trend-chart" class="trend-chart"></div>
         </div>
 
-        <div class="glass-panel panel-block">
+        <div class="surface-panel panel-block">
           <div class="panel-header wrap">
             <div>
               <h2>Top Leaderboard Records</h2>
@@ -211,7 +225,7 @@
                 <option value="all">All Themes</option>
                 <option value="marvel">Marvel Doomsday</option>
                 <option value="pokemon">Pokémon Legends</option>
-                <option value="classic">Classic Arcade</option>
+                <option value="classic">Classic Clean</option>
               </select>
               <select id="filter-difficulty" aria-label="Filter by difficulty">
                 <option value="all">All Levels</option>
@@ -224,7 +238,7 @@
           <div id="leaderboard-table" class="table-wrap"></div>
         </div>
 
-        <div class="glass-panel panel-block">
+        <div class="surface-panel panel-block">
           <div class="panel-header wrap">
             <div>
               <h2>Match History Log</h2>
@@ -235,37 +249,12 @@
           <div id="history-table" class="table-wrap"></div>
         </div>
       </section>
-
-      <!-- CHALLENGES & REWARDS VIEW -->
-      <section id="view-challenges" class="view">
-        <div class="glass-panel rank-banner" id="rank-banner"></div>
-
-        <div class="glass-panel panel-block">
-          <div class="panel-header">
-            <div>
-              <h2>Unlocked Trophy Showcase</h2>
-              <p class="panel-sub">Rewards earned from completing arena challenges</p>
-            </div>
-          </div>
-          <div class="trophy-grid" id="trophy-showcase"></div>
-        </div>
-
-        <div class="glass-panel panel-block">
-          <div class="panel-header">
-            <div>
-              <h2>Arena Challenges &amp; Tasks</h2>
-              <p class="panel-sub">Complete missions to unlock XP, badges, titles, and frames</p>
-            </div>
-          </div>
-          <div class="challenges-grid" id="challenges-grid"></div>
-        </div>
-      </section>
     </main>
   </div>
 
   <!-- Victory Modal -->
   <div class="modal-overlay hidden" id="victory-modal" role="dialog" aria-modal="true" aria-labelledby="victory-title">
-    <div class="modal-card glass-panel">
+    <div class="modal-card surface-panel">
       <div class="modal-crest" id="victory-icon">🏆</div>
       <h2 id="victory-title">Victory!</h2>
       <p class="modal-catchphrase" id="victory-catchphrase">Avengers, assemble!</p>
@@ -273,7 +262,7 @@
       <div class="victory-unlocks hidden" id="victory-unlocks"></div>
       <div class="modal-actions">
         <button class="action-btn primary" id="modal-play-again" type="button">↻ Play Again</button>
-        <button class="action-btn ghost" id="modal-scoreboard" type="button">🏆 View Scoreboard</button>
+        <button class="action-btn ghost" id="modal-scoreboard" type="button">🏆 Scoreboard</button>
         <button class="action-btn ghost" id="modal-challenges" type="button">🎯 Challenges</button>
       </div>
     </div>
