@@ -2,6 +2,10 @@
 
 An interactive, fast, and animated memory card game built with vanilla **HTML5, CSS3, and JavaScript**. Switch between trending pop-culture themes via a sleek dropdown, enjoy synthesized theme music & voice effects, track your improvement with built-in game analysis and charts, and unlock XP, ranks, and trophies through challenges.
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://shiny-pie-152c6f.netlify.app)
+
+> **Play Live:** https://shiny-pie-152c6f.netlify.app
+
 ---
 
 ## 📸 Screenshots
@@ -98,6 +102,10 @@ Memory_cardgameNi3/
 
 ## 🚀 Getting Started
 
+### Play Online
+Open the live deployment directly in your browser: **[https://shiny-pie-152c6f.netlify.app](https://shiny-pie-152c6f.netlify.app)**
+
+### Run Locally
 1. Clone or download this repository.
 2. Open `index.html` directly in any modern browser (Chrome, Edge, Firefox, Safari) — no build tools or server required.
 
