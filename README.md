@@ -2,6 +2,10 @@
 
 An interactive, animated memory card game built with vanilla **HTML5, CSS3, and JavaScript** featuring switchable pop-culture themes, Web Audio theme music & sound effects, a Scoreboard & History dashboard with improvement tracking, and a Challenges & Rewards progression system.
 
+## 🌐 Live Demo
+
+Play the project live at **[https://shiny-pie-152c6f.netlify.app](https://shiny-pie-152c6f.netlify.app)**.
+
 ## ✨ What's New
 
 ### 🎭 3 Dynamic Themes
